@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>База реєстрації</title>
+    <style>
+        body { font-family: sans-serif; background: #f4f4f9; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+        .container { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); width: 100%; max-width: 500px; }
+        h2 { text-align: center; color: #333; }
+        input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+        button { width: 100%; padding: 10px; background: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; }
+        button:hover { background: #218838; }
+        table { width: 100%; margin-top: 20px; border-collapse: collapse; background: white; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background: #eee; }
+        .clear-btn { background: #dc3545; margin-top: 10px; font-size: 12px; width: auto; padding: 5px 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Реєстрація відвідувачів</h2>
+    <form id="regForm">
+        <input type="text" id="firstName" placeholder="Ім'я" required>
+        <input type="text" id="lastName" placeholder="Прізвище" required>
+        <input type="email" id="email" placeholder="Електронна пошта" required>
+        <button type="submit">Зареєструватись</button>
+    </form>
+</div>
+
+<table id="userTable">
+    <thead>
+        <tr>
+            <th>Ім'я</th>
+            <th>Прізвище</th>
+            <th>Пошта</th>
+        </tr>
+    </thead>
+    <tbody id="tableBody">
+        <!-- Дані з'являться тут -->
+    </tbody>
+</table>
+
+<button class="clear-btn" onclick="clearData()">Очистити базу</button>
+
+<script>
+    const form = document.getElementById('regForm');
+    const tableBody = document.getElementById('tableBody');
+
+    // Функція для відображення даних
+    function displayUsers() {
+        tableBody.innerHTML = '';
+        const users = JSON.parse(localStorage.getItem('users')) || [];
+        users.forEach(user => {
+            const row = `<tr>
+                <td>${user.firstName}</td>
+                <td>${user.lastName}</td>
+                <td>${user.email}</td>
+            </tr>`;
+            tableBody.innerHTML += row;
+        });
+    }
+
+    // Обробка форми
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        const newUser = {
+            firstName: document.getElementById('firstName').value,
+            lastName: document.getElementById('lastName').value,
+            email: document.getElementById('email').value
+        };
+
+        const users = JSON.parse(localStorage.getItem('users')) || [];
+        users.push(newUser);
+        localStorage.setItem('users', JSON.stringify(users));
+
+        form.reset();
+        displayUsers();
+    });
+
+    function clearData() {
+        if(confirm("Видалити всі записи?")) {
+            localStorage.removeItem('users');
+            displayUsers();
+        }
+    }
+
+    // Завантажити дані при відкритті сторінки
+    displayUsers();
+</script>
+
+</body>
+</html>
